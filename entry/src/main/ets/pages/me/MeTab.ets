@@ -203,18 +203,18 @@ export struct MeTab {
     this.avatarUploading = true;
     try {
       const fileName: string = this.fileNameFromUri(uri);
-      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
       let data: ArrayBuffer;
       try {
-        const stat = fileIo.statSync(file.fd);
+        const stat: fileIo.Stat = await fileIo.stat(file.fd);
         if (stat.size > 5 * 1024 * 1024) {
           this.getUIContext().getPromptAction().showToast({ message: '头像不能超过 5MB' });
           return;
         }
         data = new ArrayBuffer(stat.size);
-        fileIo.readSync(file.fd, data);
+        await fileIo.read(file.fd, data);
       } finally {
-        fileIo.closeSync(file);
+        await fileIo.close(file);
       }
       await AuthService.uploadMyAvatar(fileName, this.contentTypeFor(fileName), data);
       this.getUIContext().getPromptAction().showToast({ message: '头像已更新' });

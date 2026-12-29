@@ -1301,14 +1301,14 @@ export struct ChatHomeTab {
     }
     this.uploading = true;
     try {
-      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
       let data: ArrayBuffer;
       try {
-        const stat = fileIo.statSync(file.fd);
+        const stat: fileIo.Stat = await fileIo.stat(file.fd);
         data = new ArrayBuffer(stat.size);
-        fileIo.readSync(file.fd, data);
+        await fileIo.read(file.fd, data);
       } finally {
-        fileIo.closeSync(file);
+        await fileIo.close(file);
       }
       const fileName: string = this.fileNameFromUri(uri);
       const att = await AgentService.uploadAttachment(agentId, fileName, this.guessContentType(fileName), data);
