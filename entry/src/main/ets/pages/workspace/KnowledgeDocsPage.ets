@@ -178,14 +178,14 @@ export struct KnowledgeDocsPage {
     const fileName: string = this.fileNameFromUri(uri);
     this.uploadingCount += 1;
     try {
-      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
       let data: ArrayBuffer;
       try {
-        const stat = fileIo.statSync(file.fd);
+        const stat: fileIo.Stat = await fileIo.stat(file.fd);
         data = new ArrayBuffer(stat.size);
-        fileIo.readSync(file.fd, data);
+        await fileIo.read(file.fd, data);
       } finally {
-        fileIo.closeSync(file);
+        await fileIo.close(file);
       }
       await KnowledgeService.uploadDocument(
         this.kbId, fileName, this.contentTypeFor(fileName), data);

@@ -316,14 +316,14 @@ export struct AgentEditPage {
     const idx: number = uri.lastIndexOf('/');
     const fileName: string = idx >= 0 ? uri.substring(idx + 1) : 'avatar.png';
     try {
-      const file = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      const file: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
       let data: ArrayBuffer;
       try {
-        const stat = fileIo.statSync(file.fd);
+        const stat: fileIo.Stat = await fileIo.stat(file.fd);
         data = new ArrayBuffer(stat.size);
-        fileIo.readSync(file.fd, data);
+        await fileIo.read(file.fd, data);
       } finally {
-        fileIo.closeSync(file);
+        await fileIo.close(file);
       }
       await AgentService.uploadAvatar(this.agentId, fileName, 'application/octet-stream', data);
       this.iconUrl = '';
